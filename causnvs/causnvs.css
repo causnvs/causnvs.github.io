@@ -1,0 +1,30 @@
+@import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap");
+div.ar_nvs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+div.ar_nvs .one-class video {
+  width: 90%;
+  display: block;
+  margin: 0 auto;
+}
+
+div.att_win {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+div.att_win .one-class video {
+  width: 90%;
+  display: block;
+  margin: 0 auto;
+}
+
+div.custom_traj {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+div.custom_traj .one-class video {
+  width: 90%;
+  display: block;
+  margin: 0 auto;
+}

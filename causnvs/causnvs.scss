@@ -1,0 +1,12 @@
+@import '../../assets/stylesheets/master';
+
+
+@media screen and (max-width: $extra-small-device) {
+    .one-class {
+        width: 100%; /* display 1 per row */
+    }
+
+    .att-win-video {
+    max-width: 100%;
+  }
+}

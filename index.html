@@ -1,0 +1,352 @@
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CausNVS</title>
+    <meta name="description" content="CausNVS: Autoregressive Multi-view Diffusion for Flexible 3D Novel View Synthesis">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <meta name="robots" content="noindex, nofollow">
+    <meta content="en_EN" property="og:locale">
+    <meta content="website" property="og:type">
+    <meta content="TODO" property="og:url">
+    <meta content="CausNVS" property="og:title">
+    <meta content="Autoregressive Multi-view Diffusion for Flexible 3D Novel View Synthesis" property="og:description">
+    <link rel="stylesheet" type="text/css" media="all" href="causnvs/causnvs.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/styles/foundation.min.css">
+    <link href="assets/fontawesome-pro-6.3.0-web/css/all.min.css" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link rel="manifest" href="/site.webmanifest">
+</head>
+
+<body>
+ <br><br><br>
+    <!-- Title Page -->
+    <div class="container blog">
+        <div class="blog-title" align="center">
+            <div>
+                <h1 class="title">
+                  <strong>CausNVS:</strong>
+                  <span class="text">Autoregressive Multi-view Diffusion<br>
+                  for Flexible 3D Novel View Synthesis</span>
+                </h1>
+            </div>
+        </div>
+    </div>
+
+ <br>
+    <div class="container blog main">
+        <div>
+            <center><video loop muted autoplay playsinline webkit-playsinline id="demo-video" class="demo-video" src="causnvs/demo.mp4" style="width: 80%;"></video></center>
+        </div>
+    </div>
+ </br>
+
+<br>
+    <div class="container blog main is-centered has-text-centered">
+        <div class="video-control">
+            <a class="button"onclick="SlowVideo('ar-nvs')"><i class="fa-solid fa-backward"></i></a>
+            <a class="button"onclick="ToggleVideo('ar-nvs')"><i class="fa-solid fa-play-pause"></i></a>
+            <a class="button"onclick="FastVideo('ar-nvs')"><i class="fa-solid fa-forward"></i></a>
+            <a class="button"onclick="RestartVideo('ar-nvs')"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+
+        <!--    scene 1    input / target / CausNVS / Non-Causal -->
+        <div class="ar_nvs">
+            <div class="one-class">
+                <p class="caption inline center">Input</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_input" class="ar-nvs-video" src="causnvs/ar_nvs/input.mp4">
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">GT</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_gt" class="ar-nvs-video" src="causnvs/ar_nvs/gt.mp4" >
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">CausNVS</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_causnvs" class="ar-nvs-video" src="causnvs/ar_nvs/ours.mp4" >
+                </video>
+            </div>
+            <div class="one-class" >
+                <p class="caption inline center">Non-Causal</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_noncaus" class="ar-nvs-video" src="causnvs/ar_nvs/non_causal.mp4" >
+                </video>
+            </div>
+        </div>
+
+        <!--   scene 2     input / target / CausNVS / Non-Causal -->
+        <div class="ar_nvs">
+            <div class="one-class">
+                <p class="caption inline center">Input</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_input2" class="ar-nvs-video" src="causnvs/ar_nvs/input2.mp4">
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">GT</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_gt2" class="ar-nvs-video" src="causnvs/ar_nvs/gt2.mp4" >
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">CausNVS</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_causnvs2" class="ar-nvs-video" src="causnvs/ar_nvs/ours2.mp4" >
+                </video>
+            </div>
+            <div class="one-class" >
+                <p class="caption inline center">Non-Causal</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="ar_noncaus2" class="ar-nvs-video" src="causnvs/ar_nvs/non_causal2.mp4" >
+                </video>
+            </div>
+        </div>
+
+        <p class="caption">
+               CausNVS enables autoregressive view synthesis. In contrast, prior non-causal NVS models, when sampled autoregressively at test time, drift quickly due to error accumulation.
+        </p>
+
+        <div>
+            <p class="text"><b>TL; DR:</b> CausNVS is an autoregressive diffusion model for next novel view synthesis with relative pose encoded attention (CaPE) and efficient KV cache inference, towards real-time world modelling, AR streaming and interactive online generation.</p>
+        </div>
+    </div>
+
+
+    <div class="container blog main">
+        <h1 class="Section">
+            Method
+        </h1>
+
+        <p class="text">
+           We design CausNVS to: (1) synthesize the next view in a streaming manner, (2) train effectively on arbitrary input-output configurations, and (3) roll out efficiently with KV cache, without being bound to any global coordinate frame.
+        </p>
+        <h2 class="section">
+            Causal Multi-view Diffusion Pipeline
+        </h2>
+        <div>
+            <center><img src="causnvs/pipeline.png" style="width: 80%"></center>
+            <p class="text">Each view is tokenized with its camera pose and noise level, and processed with frame-wise
+                self-attention, causal masking, and CaPE. At inference time, given a variable number of conditioning views, the model performs autoregressive denoising
+ using KV caching with spatial attention window, enabling efficient and scalable 3D view synthesis. </p>
+        </div>
+        <br>
+        <h2 class="section">
+            CaPE: Relative Camera Pose Encoding
+        </h2>
+        <div>
+        <center><img src="causnvs/cape.jpg" style="width: 80%"></center>
+        <p class="text"> We analyze how attention responds to relative pose changes by initializing queries and keys randomly, and varying rotation or translation separately. With CaPE, attention scores change periodically with rotation and linearly with translation, indicating an SE(3)-aware inductive bias. Without CaPE, attention remains invariant to pose changes.
+        </div>
+        <br>
+        <h2 class="section">
+            KV Cache with Causal Diffusion
+        </h2>
+        <div>
+        <center><img src="causnvs/kv_cache.png" style="width: 80%"></center>
+        <p class="text"> CausNVS caches only (1) the final denoised latents (or latents with small noise when using noise augmentation), and (2) frame-wise attention key-value pairs for cross-view communication.
+        </div>
+    </div>
+
+
+    <div class="container blog main">
+        <h1 class="section">
+            Results
+        </h1>
+
+<!--        <h2>Autoregressive Next View Generation</h2>-->
+        <p class="text">
+        All results from CausNVS are generated in an autoregressive manner, where each novel view is conditioned only on the input and the previously generated views. This setup naturally supports streaming and interactive generation scenarios, where future camera poses may not be known in advance.
+        This differs from existing multi-view models (e.g., 4DiM, SEVA, MotionCtrl), which are typically designed for fixed-length trajectories and require the entire camera path to be specified before inference. Such methods commonly rely on parallel decoding and may be less suited for incremental or online generation settings.
+        </p>
+    </div>
+
+    <div class="container blog main">
+        <h2>Customized Pose Trajectories </h2>
+        <p class="text">
+           CausNVS generalizes to novel trajectories under diverse camera motion patterns, including forward, backward, circular panning, and rotation. The generated views remain 3D-consistent with previously synthesized ones upon revisiting the initial camera pose. The following examples show results for generating F = 8 views from a single input view (N = 1).
+        </p>
+    </div>
+    <div class="container blog main large gray_linear">
+        <div class="video-control">
+            <a class="button"onclick="SlowVideo('custom-traj')"><i class="fa-solid fa-backward"></i></a>
+            <a class="button"onclick="ToggleVideo('custom-traj')"><i class="fa-solid fa-play-pause"></i></a>
+            <a class="button"onclick="FastVideo('custom-traj')"><i class="fa-solid fa-forward"></i></a>
+            <a class="button"onclick="RestartVideo('custom-traj')"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+<!--        input / forward / backward / rotate / rotate_back -->
+        <div class="custom_traj">
+            <div class="one-class">
+                <p class="caption inline center">Input</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="custom_input" class="custom-traj-video" src="causnvs/custom_traj/1/input.mp4">
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">Move Forward</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="custom_forward" class="custom-traj-video" src="causnvs/custom_traj/1/forward.mp4" >
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">Move Backward</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="custom_backward" class="custom-traj-video" src="causnvs/custom_traj/1/back.mp4" >
+                </video>
+            </div>
+            <div class="one-class" >
+                <p class="caption inline center">Rotate 90</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="custom_rotate" class="custom-traj-video" src="causnvs/custom_traj/1/rotate.mp4" >
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">Rotate 90 and Back</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="custom_rotate_back" class="custom-traj-video" src="causnvs/custom_traj/1/rotate_back.mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="video-caption">
+            <p class="caption inline" style="font-style: normal;">
+                <b>Scene /  </b>
+                <Select id="custom_traj-selector">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                 </Select>
+                 <select id=custom_traj-selector-temp" style="display: none;">
+                    <option id="custom_traj-selector-temp-option"></option>
+                </select>
+            </p>
+            <p class="video-speed" id="custom-traj-msg">
+                Speed: ×1.00
+            </p>
+        </div>
+    </div>
+
+    <div class="container blog main">
+        <h2>KV Cache with Attention Window</h2>
+        <center><img src="causnvs/att_win.png" style="width: 80%"></center>
+        <p class="text">
+            CausNVS supports flexible attention window setup. With window size 1, attention is limited to input views, leading to inconsistency across generated frames. Window size 4 already achieves comparable results to full attention. Users can save computational resources by adjusting the attention window size.
+        </p>
+    </div>
+    <div class="container blog main large gray_linear">
+        <div class="video-control">
+            <a class="button"onclick="SlowVideo('att-win')"><i class="fa-solid fa-backward"></i></a>
+            <a class="button"onclick="ToggleVideo('att-win')"><i class="fa-solid fa-play-pause"></i></a>
+            <a class="button"onclick="FastVideo('att-win')"><i class="fa-solid fa-forward"></i></a>
+            <a class="button"onclick="RestartVideo('att-win')"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+        <!--        input / target / full window / win 16 / win 4 / win 1-->
+        <div class="att_win">
+            <div class="one-class">
+                <p class="caption inline center">Input</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="att_input" class="att-win-video" src="causnvs/attention_window/input.mp4">
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">GT</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="att_gt" class="att-win-video" src="causnvs/attention_window/gt.mp4" >
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">Full Window</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="att_win_full" class="att-win-video" src="causnvs/attention_window/win_full.mp4" >
+                </video>
+            </div>
+            <div class="one-class" >
+                <p class="caption inline center">Window 16</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="att_win_16" class="att-win-video" src="causnvs/attention_window/win16.mp4" >
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">Window 4</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="att_win_4" class="att-win-video" src="causnvs/attention_window/win4.mp4">
+                </video>
+            </div>
+            <div class="one-class">
+                <p class="caption inline center">Window 1</p>
+                <video loop muted autoplay playsinline webkit-playsinline id="att_win_1" class="att-win-video" src="causnvs/attention_window/win1.mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="video-caption">
+            <p class="video-speed" id="att-win-msg">
+                Speed: ×1.00
+            </p>
+        </div>
+    </div>
+
+    <div class="container blog main">
+        <h2>N-to-M Autoregressive Novel View Synthesis</h2>
+
+        <p class="text">
+            With the causal mask, CausNVS is efficiently trained with variable input-output view configurations jointly in a single pass, allowing it to generate any number of novel views (M) from a variable number of input views (N). The total number of views F = N + M.
+        </p>
+
+    </div>
+
+
+    <div class="container blog main">
+        <h3>CausNVS Improves with More Input Views</h3>
+        <p class="text">
+            We observe that providing more input views leads to improved results that are more 3D-consistent and semantically faithful to observations with finer control over camera pose.
+        </p>
+    </div>
+
+    
+    <div class="container blog main large gray_linear">
+        <div class="dl3dv">
+            <center><img id="dl3dv" src="causnvs/viz/dl3dv_more_1-1.png" style="width: 80%"></center>
+        </div>
+        <p class="caption inline" style="font-style: normal;">
+            <b>DL3DV /  </b>
+            <Select id="dl3dv-selector">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+             </Select>
+             <select id=dl3dv-selector-temp" style="display: none;">
+                <option id="dl3dv-selector-temp-option"></option>
+            </select>
+        </p>
+    </div>
+
+    <div class="container blog main">
+        <h3>Comparisons with Baselines</h3>
+        <p class="text">
+            CausNVS achieves superior pose control and scene consistency compared to strong baselines.
+        </p>
+    </div>
+ 
+    <div class="container blog main large gray_linear">
+        <center><img id="re10k" src="causnvs/viz/re10k_more_cmp_1-1.png" style="width: 80%"></center>
+        <p class="caption inline" style="font-style: normal;">
+            <b>RealEstate10K /  </b>
+            <Select id="re10k-selector">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+             </Select>
+             <select id=re10k-selector-temp" style="display: none;">
+                <option id="re10k-selector-temp-option"></option>
+            </select>
+        </p>
+    </div>
+
+
+    
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/highlight.min.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script src="causnvs/causnvs.js"></script>
+
+</body>
+</html>
